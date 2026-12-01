@@ -400,3 +400,12 @@ ul.chips li.wip { background: #fff; border-color: var(--ink); color: var(--ink);
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 12px 12px; }
 .dialog-buttons .btn { min-width: 76px; cursor: pointer; }
 .dialog .titlebar .controls button { cursor: pointer; }
+
+/* dark paper (paint bucket on empty page): flip the text to white */
+.canvas.dark { --ink: #fff; color: #fff; }
+.canvas.dark :is(.sub, .date, .lead) { color: #ddd; }
+.canvas.dark .wip { background: #222; }
+
+/* featured projects on the About page */
+.featured { width: 100%; max-width: none; grid-template-columns: repeat(3, 1fr); }
+.featured a { text-decoration: none; }

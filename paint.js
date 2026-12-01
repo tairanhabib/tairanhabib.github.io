@@ -117,7 +117,7 @@
   var undo = [];
   function save() {
     drawn = true;
-    undo.push({ img: ctx.getImageData(0, 0, layer.width, layer.height), paper: main.style.background });
+    undo.push({ img: ctx.getImageData(0, 0, layer.width, layer.height), paper: main.style.backgroundColor });
     if (undo.length > UNDO_MAX) undo.shift();
   }
   document.addEventListener("keydown", function (e) {
@@ -126,7 +126,7 @@
       var u = undo.pop();
       sizeLayer();
       ctx.putImageData(u.img, 0, 0);
-      main.style.background = u.paper;
+      setPaper(u.paper);
     }
   });
 
@@ -170,13 +170,19 @@
 
   // ----- page accent color (headings, rules, tags); starts green, palette can change it -----
   // only accept colors that stay readable as heading text on white (WCAG 3:1 for large text)
-  function contrastOnWhite(hex) {
+  function lum(hex) {
     var n = parseInt(hex.slice(1), 16);
-    var lum = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
+    var c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
       v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
     });
-    var L = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
-    return 1.05 / (L + 0.05);
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrastOnWhite(hex) { return 1.05 / (lum(hex) + 0.05); }
+  // paper color; below this luminance white text reads better than black
+  function setPaper(c) {
+    main.style.backgroundColor = c;
+    var hex = /^#/.test(c) ? c : toHex(c);
+    main.classList.toggle("dark", !!hex && lum(hex) < 0.18);
   }
   function setAccent(c, remember) {
     if (contrastOnWhite(c) < 3) { hint.textContent = "That color is too light to read on white. Try a darker one."; return; }
@@ -337,7 +343,7 @@
     }
     if (k === "fill") {
       save();
-      if (floodFill(p, color) === false) main.style.background = color;
+      if (floodFill(p, color) === false) setPaper(color);
       return;
     }
     if (k === "polygon") {
@@ -485,7 +491,7 @@
     save();
     ctx.clearRect(0, 0, layer.width, layer.height);
     drawn = false;
-    main.style.background = "";
+    setPaper("");
     main.style.zoom = state.zoom = 1;
   });
 
