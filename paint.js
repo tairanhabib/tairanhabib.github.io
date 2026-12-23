@@ -28,6 +28,9 @@
   var WIDTHS = [1, 3, 5];
 
   var page = document.body.dataset.page;
+  var root = document.documentElement;
+  // shortcut: theme is applied when this script runs, so a returning dark-mode visitor may see a light flash on a slow load; move this line into an inline <script> in each <head> if that shows
+  try { if (localStorage.getItem("theme") === "dark") root.dataset.theme = "dark"; } catch (err) {}
   var file = page === "about" ? "tairan_habib.bmp" : page === "draw" ? "untitled.bmp" : page + ".bmp";
   var drawn = false;
   var main = document.querySelector("main");
@@ -47,7 +50,7 @@
       nav("experience.html", "Experience", "experience") +
       nav("projects.html", "Projects", "projects") +
       nav("draw.html", "Doodle", "draw") +
-      '<span class="spacer"></span>' + (page === "draw" ? '<a href="gallery.html" title="See doodles other people sent in">Gallery</a><button data-act="submit" title="Send your doodle to the gallery (shows up after a quick review)">Submit</button><button data-act="save" title="Download your doodle as a PNG">Save Image</button>' : "") + '<button data-act="clear" title="Erase everything drawn on this page">Erase Drawing</button>' +
+      '<span class="spacer"></span>' + (page === "draw" ? '<a href="gallery.html" title="See doodles other people sent in">Gallery</a><button data-act="submit" title="Send your doodle to the gallery (shows up after a quick review)">Submit</button><button data-act="save" title="Download your doodle as a PNG">Save Image</button>' : "") + '<button data-act="theme"></button><button data-act="clear" title="Erase everything drawn on this page">Erase Drawing</button>' +
     "</nav>" +
     '<div class="workspace"><div class="toolbox">' +
       TOOLS.map(function (t) { return '<button data-tool="' + t[0] + '" title="' + t[2].split(":")[0] + '">' + t[1] + "</button>"; }).join("") +
@@ -182,11 +185,13 @@
   function setPaper(c) {
     main.style.backgroundColor = c;
     var hex = /^#/.test(c) ? c : toHex(c);
-    main.classList.toggle("dark", !!hex && lum(hex) < 0.18);
+    var L = hex ? lum(hex) : null;
+    main.classList.toggle("dark", L !== null && L < 0.18);
+    main.classList.toggle("light", L !== null && L >= 0.18);
   }
   function setAccent(c, remember) {
     if (contrastOnWhite(c) < 3) { hint.textContent = "That color is too light to read on white. Try a darker one."; return; }
-    document.documentElement.style.setProperty("--ink", c);
+    root.style.setProperty("--accent", c);
     if (remember) { try { localStorage.setItem("accent", c); } catch (err) {} }
   }
   try { var savedAccent = localStorage.getItem("accent"); if (savedAccent) setAccent(savedAccent); } catch (err) {}
@@ -483,6 +488,19 @@
     a.href = out.toDataURL("image/png");
     a.click();
   });
+  // ----- dark mode toggle, remembered per visitor -----
+  var themeBtn = win.querySelector('[data-act="theme"]');
+  function themeLabel() {
+    var dark = root.dataset.theme === "dark";
+    themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
+    themeBtn.title = dark ? "Back to the light colors" : "Switch the whole window to dark colors";
+  }
+  themeBtn.addEventListener("click", function () {
+    if (root.dataset.theme === "dark") delete root.dataset.theme; else root.dataset.theme = "dark";
+    try { localStorage.setItem("theme", root.dataset.theme || "light"); } catch (err) {}
+    themeLabel();
+  });
+  themeLabel();
   win.querySelectorAll(".menubar button").forEach(function (b) {
     b.addEventListener("mouseenter", function () { hint.dataset.prev = hint.textContent; hint.textContent = b.title; });
     b.addEventListener("mouseleave", function () { if (hint.dataset.prev) hint.textContent = hint.dataset.prev; });
