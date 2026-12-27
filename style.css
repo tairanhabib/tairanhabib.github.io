@@ -439,3 +439,6 @@ ul.chips li.wip { background: var(--paper); border-color: var(--ink); color: var
 /* featured projects on the About page */
 .featured { width: 100%; max-width: none; grid-template-columns: repeat(3, 1fr); }
 .featured a { text-decoration: none; }
+
+/* video under an Experience entry */
+.clip { display: block; width: 100%; max-width: 480px; aspect-ratio: 16 / 9; border: 0; margin-top: 12px; }
