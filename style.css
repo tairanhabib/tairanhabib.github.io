@@ -440,6 +440,6 @@ ul.chips li.wip { background: var(--paper); border-color: var(--ink); color: var
 .featured { width: 100%; max-width: none; grid-template-columns: repeat(3, 1fr); }
 .featured a { text-decoration: none; }
 
-/* video under an Experience entry */
-.clips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.clip { flex: 1 1 300px; max-width: 480px; aspect-ratio: 16 / 9; border: 0; display: block; }
+/* two stacked videos in a project's media column */
+.page-projects .item > .shot.clips { display: flex; flex-direction: column; gap: 10px; aspect-ratio: auto; }
+.clips .video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
